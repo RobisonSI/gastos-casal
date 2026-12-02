@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gastos do Casal</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gastos">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="tela-login" class="tela-login" hidden>
+    <div class="login-card">
+      <img src="icons/icon-192.png" alt="" class="login-logo">
+      <h1>Gastos do Casal</h1>
+      <form id="form-login">
+        <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+        <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+        <button class="btn btn-primario" type="submit">Entrar</button>
+        <p class="erro" id="login-erro"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="tela-app" hidden>
+    <header class="topo">
+      <button class="mes-nav" id="mes-ant" aria-label="Mês anterior">‹</button>
+      <div class="mes-titulo">
+        <span id="mes-nome">—</span>
+        <button id="mes-hoje" class="link-hoje" hidden>voltar ao mês atual</button>
+      </div>
+      <button class="mes-nav" id="mes-prox" aria-label="Próximo mês">›</button>
+    </header>
+
+    <main>
+      <!-- INÍCIO -->
+      <section id="aba-inicio" class="aba">
+        <div class="card saldo-card" id="saldo-card">
+          <div class="saldo-rotulo">Saldo disponível</div>
+          <div class="saldo-valor" id="saldo-valor">—</div>
+          <div class="saldo-detalhe">
+            <div><span>Receitas</span><b id="r-receitas">—</b></div>
+            <div><span>Contas fixas</span><b id="r-fixas">—</b></div>
+            <div><span>Gastos</span><b id="r-gastos">—</b></div>
+          </div>
+          <div class="barra"><div id="barra-uso"></div></div>
+        </div>
+        <div class="alerta" id="alerta" hidden></div>
+
+        <form class="card form-gasto" id="form-gasto" autocomplete="off">
+          <div class="linha">
+            <input name="valor" inputmode="decimal" placeholder="R$ 0,00" class="in-valor" required>
+            <input name="descricao" placeholder="Onde? (ex.: mercado)" class="in-desc" required>
+          </div>
+          <div class="linha linha-opcoes">
+            <select name="parcelas" aria-label="Parcelas">
+              <option value="1">À vista</option>
+            </select>
+            <input name="data" type="date" aria-label="Data">
+            <button class="btn btn-primario" type="submit">Lançar</button>
+          </div>
+        </form>
+
+        <h2 class="secao">Gastos do mês <small id="qtd-gastos"></small></h2>
+        <ul class="lista" id="lista-gastos"></ul>
+      </section>
+
+      <!-- CONTAS FIXAS -->
+      <section id="aba-contas" class="aba" hidden>
+        <div class="card resumo-linha">
+          <div><span>Total de contas fixas</span><b id="c-total">—</b></div>
+          <div><span>Pagas</span><b id="c-pagas">—</b></div>
+        </div>
+        <ul class="lista" id="lista-contas"></ul>
+        <button class="btn btn-secundario largo" id="add-conta">+ Nova conta fixa</button>
+        <p class="dica">Toque no círculo para marcar como paga neste mês. Toque na conta para editar ou encerrar (ex.: financiamento quitado).</p>
+      </section>
+
+      <!-- RECEITAS -->
+      <section id="aba-receitas" class="aba" hidden>
+        <h2 class="secao">Receitas fixas (todo mês)</h2>
+        <ul class="lista" id="lista-receitas-fixas"></ul>
+        <button class="btn btn-secundario largo" id="add-receita-fixa">+ Nova receita fixa</button>
+        <h2 class="secao">Receitas extras deste mês</h2>
+        <ul class="lista" id="lista-receitas-extras"></ul>
+        <button class="btn btn-secundario largo" id="add-receita-extra">+ Receita extra (13º, bico, venda…)</button>
+      </section>
+
+      <!-- RELATÓRIO -->
+      <section id="aba-relatorio" class="aba" hidden>
+        <div class="card" id="rel-resumo"></div>
+        <h2 class="secao">Para onde foi o dinheiro</h2>
+        <div class="card" id="rel-categorias"></div>
+        <h2 class="secao">Por pessoa</h2>
+        <div class="card" id="rel-pessoas"></div>
+        <div class="acoes-rel">
+          <button class="btn btn-secundario" id="exportar-csv">Exportar planilha (CSV)</button>
+          <button class="btn btn-secundario" id="imprimir">Imprimir / PDF</button>
+        </div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section id="aba-ajustes" class="aba" hidden>
+        <div class="card">
+          <h3>Meu nome</h3>
+          <div class="linha"><input id="meu-nome"><button class="btn btn-secundario" id="salvar-nome">Salvar</button></div>
+        </div>
+        <div class="card">
+          <h3>Alerta de saldo baixo</h3>
+          <p class="dica">Avisa quando o saldo do mês ficar abaixo deste valor.</p>
+          <div class="linha"><input id="alerta-valor" inputmode="decimal"><button class="btn btn-secundario" id="salvar-alerta">Salvar</button></div>
+        </div>
+        <div class="card">
+          <h3>Atalho da Siri</h3>
+          <p class="dica">Dados para montar o atalho (veja o guia). Cada um usa o <b>seu próprio</b> token.</p>
+          <label class="mini">Endereço para lançar gasto</label>
+          <div class="copiavel"><code id="url-lancar"></code><button data-copiar="url-lancar">Copiar</button></div>
+          <label class="mini">Endereço para consultar saldo</label>
+          <div class="copiavel"><code id="url-saldo"></code><button data-copiar="url-saldo">Copiar</button></div>
+          <label class="mini">Chave pública (apikey)</label>
+          <div class="copiavel"><code id="chave-publica"></code><button data-copiar="chave-publica">Copiar</button></div>
+          <label class="mini">Meu token</label>
+          <div class="copiavel"><code id="meu-token">…</code><button data-copiar="meu-token">Copiar</button></div>
+          <button class="btn btn-link" id="novo-token">Gerar novo token (o atalho antigo para de funcionar)</button>
+        </div>
+        <div class="card">
+          <h3>Categorias</h3>
+          <p class="dica">O app escolhe a categoria pelas palavras-chave da descrição. Toque para editar.</p>
+          <ul class="lista lista-compacta" id="lista-categorias"></ul>
+          <button class="btn btn-secundario largo" id="add-categoria">+ Nova categoria</button>
+        </div>
+        <button class="btn btn-perigo largo" id="sair">Sair</button>
+        <p class="dica centro" id="versao"></p>
+      </section>
+    </main>
+
+    <nav class="abas">
+      <button data-aba="inicio" class="ativa"><span>🏠</span>Início</button>
+      <button data-aba="contas"><span>📄</span>Contas</button>
+      <button data-aba="receitas"><span>💰</span>Receitas</button>
+      <button data-aba="relatorio"><span>📊</span>Relatório</button>
+      <button data-aba="ajustes"><span>⚙️</span>Ajustes</button>
+    </nav>
+  </div>
+
+  <!-- Modal genérico -->
+  <dialog id="modal"><form method="dialog" id="modal-form"></form></dialog>
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
